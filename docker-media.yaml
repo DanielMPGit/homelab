@@ -1,0 +1,54 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    volumes:
+      - /home/orangepi/docker/jellyfin/config:/config
+      - /home/orangepi/docker/jellyfin/tvshows:/media/tvshows
+      - /home/orangepi/docker/jellyfin/movies:/media/movies
+      - /home/orangepi/docker/jellyfin/cache:/cache
+    ports:
+      - 8096:8096
+    restart: unless-stopped
+
+  portainer:
+    image: portainer/portainer-ee:latest
+    container_name: portainer
+    ports:
+      - 9443:9443
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    restart: always
+
+  nextcloud:
+    image: nextcloud:latest
+    container_name: nextcloud
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+      - "8443:443"
+
+    environment:
+      MYSQL_HOST: mariadb
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: <MYSQL_USER>
+      MYSQL_PASSWORD: <MYSQL_PASSWORD>
+
+    volumes:
+      - /home/orangepi/docker/nextcloud/data:/var/www/html
+      - /home/orangepi/docker/nextcloud/config_data/ssl/orangepi.crt:/etc/ssl/certs/orangepi.crt
+      - /home/orangepi/docker/nextcloud/config_data/ssl/orangepi.key:/etc/ssl/private/orangepi.key
+      - /home/orangepi/docker/nextcloud/config_data/apache/default-ssl.conf:/etc/apache2/sites-available/default-ssl.conf
+      - /home/orangepi/docker/nextcloud/config_data/init-ssl.sh:/init-ssl.sh
+    entrypoint: ["/bin/bash", "-c", "/init-ssl.sh && /entrypoint.sh apache2-foreground"]
+    networks:
+      - nextcloud-net
+
+volumes:
+  portainer_data:
+
+networks:
+  nextcloud-net:
+    external: true

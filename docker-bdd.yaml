@@ -1,0 +1,30 @@
+services:
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: <MYSQL_ROOT_PASSWORD>
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: <MYSQL_USER>
+      MYSQL_PASSWORD: <MYSQL_PASSWORD>
+    volumes:
+      - /home/orangepi/docker/mariadb/mariadb-data/data:/var/lib/mysql
+      - /home/orangepi/docker/mariadb/conf.d:/etc/mysql/conf.d
+    networks:
+      - nextcloud-net
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    volumes:
+      - /home/orangepi/docker/redis/data:/data
+    networks:
+      - nextcloud-net
+
+networks:
+  nextcloud-net:
+    external: true
